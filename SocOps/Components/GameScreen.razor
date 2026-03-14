@@ -1,36 +1,60 @@
+@using System.Linq
 @using SocOps.Models
 
-<div class="flex flex-col min-h-full bg-gray-50">
-    <!-- Header -->
-    <header class="flex items-center justify-between p-3 bg-white border-b border-gray-200">
-        <button
-            @onclick="OnReset"
-            class="text-gray-500 text-sm px-3 py-1.5 rounded active:bg-gray-100">
-            ← Back
-        </button>
-        <h1 class="font-bold text-gray-900">Soc Ops</h1>
-        <div class="w-16"></div>
+<div class="screen-shell">
+    <header class="panel topbar reveal-1">
+        <button type="button" @onclick="OnReset" class="ghost-button">New board</button>
+
+        <div class="topbar-copy">
+            <p class="eyebrow">Soc Ops</p>
+            <h1 class="screen-title">Find the people behind the prompts.</h1>
+            <p class="screen-copy">Move quickly, follow the interesting answers, and aim for a line without turning it into homework.</p>
+        </div>
+
+        <div class="topbar-stats">
+            <div class="stat-chip"><span class="stat-chip__label">Marked</span><strong class="stat-chip__value">@MarkedCount/25</strong></div>
+            <div class="stat-chip"><span class="stat-chip__label">Target</span><strong class="stat-chip__value">5 in a row</strong></div>
+        </div>
     </header>
 
-    <!-- Instructions -->
-    <p class="text-center text-gray-500 text-sm py-2 px-4">
-        Tap a square when you find someone who matches it.
-    </p>
-
-    <!-- Bingo indicator -->
     @if (HasBingo)
     {
-        <div class="bg-amber-100 text-amber-800 text-center py-2 font-semibold text-sm">
-            🎉 BINGO! You got a line!
-        </div>
+        <section class="status-banner status-banner--success reveal-2">
+            <p class="status-banner__eyebrow">Line complete</p>
+            <h2 class="status-banner__title">Bingo landed. Keep the momentum going.</h2>
+            <p class="status-banner__copy">Your winning squares are highlighted, and you can keep collecting matches across the rest of the board.</p>
+        </section>
     }
 
-    <!-- Board -->
-    <div class="flex-1 flex items-center justify-center p-3">
-        <BingoBoard
-            Board="@Board"
-            WinningSquareIds="@WinningSquareIds"
-            OnSquareClick="@OnSquareClick" />
+    <div class="board-stage">
+        <section class="panel side-panel reveal-2">
+            <p class="section-label">How to work the room</p>
+            <h2 class="section-title">Keep the board in one hand and the conversation in the other.</h2>
+            <p class="section-copy">The free space is already marked. Everything else gets better when you keep the prompt short and let people elaborate.</p>
+
+            <div class="mini-guide">
+                <div class="mini-guide__item"><span class="mini-guide__badge">Ask</span><p>Use the tile as your opener, not your entire script.</p></div>
+                <div class="mini-guide__item"><span class="mini-guide__badge">Listen</span><p>One surprising answer is usually worth more than three rushed ones.</p></div>
+                <div class="mini-guide__item"><span class="mini-guide__badge">Tap</span><p>Mark it when the prompt lands, then move on with a little momentum.</p></div>
+            </div>
+        </section>
+
+        <section class="panel board-panel reveal-3">
+            <div class="board-panel__header">
+                <div>
+                    <p class="section-label">Live board</p>
+                    <h2 class="section-title">Room scan</h2>
+                </div>
+
+                <div class="board-legend">
+                    <span class="legend-pill"><span class="legend-pill__swatch legend-pill__swatch--idle"></span>Open</span>
+                    <span class="legend-pill"><span class="legend-pill__swatch legend-pill__swatch--marked"></span>Marked</span>
+                    <span class="legend-pill"><span class="legend-pill__swatch legend-pill__swatch--winning"></span>Line</span>
+                </div>
+            </div>
+
+            <BingoBoard Board="@Board" WinningSquareIds="@WinningSquareIds" OnSquareClick="@OnSquareClick" />
+        </section>
     </div>
 </div>
 
@@ -49,4 +73,6 @@
 
     [Parameter]
     public EventCallback OnReset { get; set; }
+
+    private int MarkedCount => Board.Count(square => square.IsMarked);
 }

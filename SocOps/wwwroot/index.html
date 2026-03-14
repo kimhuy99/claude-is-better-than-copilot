@@ -2,10 +2,10 @@
 <html lang="en">
 
 <head>
-<meta charset="utf-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#2563eb" />
-    <meta name="description" content="Social Bingo - Find people who match the questions!" />
+    <meta name="theme-color" content="#f4ece2" />
+    <meta name="description" content="Soc Ops is a social bingo game for warmer, faster icebreakers." />
     <title>Soc Ops - Social Bingo</title>
     <base href="/" />
     <link rel="preload" id="webassembly" />
@@ -27,8 +27,30 @@
     <div id="blazor-error-ui">
         An unhandled error has occurred.
         <a href="." class="reload">Reload</a>
-        <span class="dismiss">🗙</span>
+        <span class="dismiss">X</span>
     </div>
+
+    <script>
+        window.socOpsTheme = {
+            getPreferredTheme: function () {
+                const savedTheme = window.localStorage.getItem("socops-theme");
+                if (savedTheme === "light" || savedTheme === "dark") {
+                    return savedTheme;
+                }
+
+                return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            },
+            apply: function (theme) {
+                window.localStorage.setItem("socops-theme", theme);
+
+                const themeColor = theme === "dark" ? "#171315" : "#f4ece2";
+                const metaTag = document.querySelector("meta[name=\"theme-color\"]");
+                if (metaTag) {
+                    metaTag.setAttribute("content", themeColor);
+                }
+            }
+        };
+    </script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
 </body>
 

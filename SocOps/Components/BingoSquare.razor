@@ -1,15 +1,25 @@
 @using SocOps.Models
 
 <button
+    type="button"
     @onclick="OnClick"
     disabled="@Square.IsFreeSpace"
     class="@GetCssClasses()"
     aria-pressed="@Square.IsMarked"
-    aria-label="@(Square.IsFreeSpace ? "Free space" : Square.Text)">
-    <span class="wrap-break-word hyphens-auto">@Square.Text</span>
-    @if (Square.IsMarked && !Square.IsFreeSpace)
+    aria-label="@GetAriaLabel()">
+    <span class="bingo-square__text">@Square.Text</span>
+
+    @if (Square.IsFreeSpace)
     {
-        <span class="absolute top-0.5 right-0.5 text-green-600 text-xs">✓</span>
+        <span class="bingo-square__badge">Free</span>
+    }
+    else if (IsWinning)
+    {
+        <span class="bingo-square__badge">Line</span>
+    }
+    else if (Square.IsMarked)
+    {
+        <span class="bingo-square__badge">Marked</span>
     }
 </button>
 
@@ -25,16 +35,24 @@
 
     private string GetCssClasses()
     {
-        var baseClasses = "relative flex items-center justify-center p-1 text-center border border-gray-300 rounded transition-all duration-150 select-none min-h-[60px] text-xs leading-tight";
+        var stateClasses = Square.IsFreeSpace
+            ? "bingo-square--free"
+            : IsWinning
+                ? "bingo-square--winning"
+                : Square.IsMarked
+                    ? "bingo-square--marked"
+                    : "bingo-square--idle";
 
-        var stateClasses = Square.IsMarked
-            ? IsWinning
-                ? "bg-amber-200 border-amber-400 text-amber-900"
-                : "bg-marked border-marked-border text-green-800"
-            : "bg-white text-gray-700 active:bg-gray-100";
+        return $"bingo-square {stateClasses}";
+    }
 
-        var freeSpaceClasses = Square.IsFreeSpace ? "font-bold text-sm" : "";
+    private string GetAriaLabel()
+    {
+        if (Square.IsFreeSpace)
+        {
+            return "Free space, already marked";
+        }
 
-        return $"{baseClasses} {stateClasses} {freeSpaceClasses}";
+        return Square.IsMarked ? $"{Square.Text}, marked" : Square.Text;
     }
 }

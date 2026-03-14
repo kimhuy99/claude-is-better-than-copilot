@@ -1,5 +1,41 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@inject IJSRuntime JS
 
-<div class="h-full">
-    @Body
+<div class="app-shell" data-theme="@_theme">
+    <div class="app-frame">
+        <div class="theme-toggle-wrap">
+            <button type="button" class="theme-toggle" @onclick="ToggleThemeAsync" aria-label="@ThemeAriaLabel">
+                <span class="theme-toggle__label">Theme</span>
+                <span class="theme-toggle__value">@ThemeValueLabel</span>
+            </button>
+        </div>
+
+        @Body
+    </div>
 </div>
+
+@code {
+    private string _theme = "light";
+
+    private string ThemeAriaLabel => _theme == "dark" ? "Switch to light theme" : "Switch to dark theme";
+    private string ThemeValueLabel => _theme == "dark" ? "Dark" : "Light";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        var preferredTheme = await JS.InvokeAsync<string>("socOpsTheme.getPreferredTheme");
+        _theme = preferredTheme == "dark" ? "dark" : "light";
+        await JS.InvokeVoidAsync("socOpsTheme.apply", _theme);
+        StateHasChanged();
+    }
+
+    private async Task ToggleThemeAsync()
+    {
+        _theme = _theme == "dark" ? "light" : "dark";
+        await JS.InvokeVoidAsync("socOpsTheme.apply", _theme);
+    }
+}

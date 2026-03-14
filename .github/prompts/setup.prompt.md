@@ -12,3 +12,5 @@ Your goal is to successfully build and run the workspace as local development en
 - [ ] Dev server running (dotnet run)
 - [ ] Site open in browser preview
 - [ ] Short engaging welcome tour for the workspace
+
+Create this file at `.github/copilot-instructions.md` in the workspace root. You can paste it directly or, if you have file-editing tools enabled, I can write it for you.
